@@ -1,14 +1,28 @@
 const io = require('socket.io')(process.env.PORT || 3000, {
-  cors: { origin: "*" } // Permette al tuo sito di connettersi
+  cors: { origin: "*" }
 });
+
+// Array per memorizzare gli ultimi messaggi (Storico)
+let msgHistory = [];
 
 io.on('connection', (socket) => {
   console.log('Nuovo cliente connesso');
 
-  // Quando un utente invia un messaggio
+  // Appena si connette, gli mandiamo i messaggi precedenti
+  socket.emit('history_load', msgHistory);
+
   socket.on('send_message', (data) => {
-    // Lo invia a TUTTI gli altri, incluso il mittente
-    io.emit('receive_message', data);
+    // Aggiungiamo l'orario del server per precisione
+    const fullData = { 
+        ...data, 
+        timestamp: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) 
+    };
+
+    // Salviamo il messaggio nello storico
+    msgHistory.push(fullData);
+    if (msgHistory.length > 20) msgHistory.shift(); // Teniamo solo gli ultimi 20
+
+    io.emit('receive_message', fullData);
   });
 
   socket.on('disconnect', () => {
@@ -16,4 +30,4 @@ io.on('connection', (socket) => {
   });
 });
 
-console.log('Server in esecuzione...');
+console.log('Server Social Club in esecuzione...');
