@@ -1,0 +1,12 @@
+{
+  "name": "pub-chat-server",
+  "version": "1.0.0",
+  "description": "Server per la chat del pub",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.2"
+  }
+}
