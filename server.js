@@ -26,7 +26,7 @@ io.on('connection', (socket) => {
     };
 
     msgHistory.push(fullData);
-    if (msgHistory.length > 20) msgHistory.shift();
+    if (msgHistory.length > 100) msgHistory.shift();
 
     io.emit('receive_message', fullData);
   });
